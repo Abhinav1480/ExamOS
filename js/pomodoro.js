@@ -14,6 +14,11 @@ const Pomodoro = (() => {
   let totalDuration = 25 * 60;
   let isRunning = false;
   let interval = null;
+  let deadline = 0;
+  let remainingMs = timeLeft * 1000;
+  let studiedSeconds = 0;
+  let awayTimer;
+  const modeNames = { pomodoro: 'Focus', short: 'Short break', long: 'Long break' };
   let sessionsToday = 0;
   let audioCtx = null;
   let isZenMode = false;
@@ -40,7 +45,7 @@ const Pomodoro = (() => {
   function updateRollingTimer(container, timeStr) {
     if (!container) return;
     
-    if (!container.classList.contains('counter-container')) {
+    if (!container.classList.contains('counter-container') || container.childElementCount !== timeStr.length) {
       container.classList.add('counter-container');
       container.innerHTML = '';
       
@@ -109,6 +114,7 @@ const Pomodoro = (() => {
 
     const zenRing = el('zen-pom-ring');
     if (zenRing) zenRing.style.strokeDashoffset = offset;
+    awayTimer?.render();
   }
 
   function getDuration(m) {
@@ -119,6 +125,7 @@ const Pomodoro = (() => {
 
   /* ── Mode Switch ─────────────────────────────────────── */
   function setMode(m) {
+    pauseClock();
     mode = m;
     document.querySelectorAll('.pom-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
     document.querySelectorAll('.zen-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
@@ -156,9 +163,11 @@ const Pomodoro = (() => {
 
   /* ── Timer Controls ──────────────────────────────────── */
   function resetTimer() {
-    stop();
+    pauseClock();
     totalDuration = getDuration(mode);
     timeLeft = totalDuration;
+    remainingMs = timeLeft * 1000;
+    studiedSeconds = 0;
     
     const btn = el('pom-start');
     if (btn) btn.textContent = 'Start';
@@ -169,7 +178,9 @@ const Pomodoro = (() => {
   }
 
   function start() {
+    if (isRunning) return;
     isRunning = true;
+    deadline = Date.now() + remainingMs;
     const btn = el('pom-start');
     if (btn) btn.textContent = 'Pause';
     const zenBtn = el('zen-start-btn');
@@ -184,27 +195,41 @@ const Pomodoro = (() => {
       if (playIcon) playIcon.classList.add('hidden');
     }
 
-    interval = setInterval(() => {
-      timeLeft--;
-      if (timeLeft <= 0) {
-        clearInterval(interval);
-        interval = null;
-        isRunning = false;
-        onComplete();
-        return;
-      }
-      updateDisplay();
-      if (mode === 'pomodoro') {
-        const total = LS.get('total_focus_seconds', 0) + 1;
-        LS.set('total_focus_seconds', total);
-      }
-    }, 1000);
+    interval = setInterval(syncClock, 1000);
+    awayTimer?.start();
   }
 
-  function stop() {
+  // Browser callbacks can be minutes apart in a background tab.
+  function readClock() {
+    remainingMs = Math.max(0, Math.min(remainingMs, deadline - Date.now()));
+    const seconds = Math.ceil(remainingMs / 1000);
+    const elapsed = timeLeft - seconds;
+    if (elapsed > 0 && mode === 'pomodoro') {
+      studiedSeconds += elapsed;
+      LS.set('total_focus_seconds', LS.get('total_focus_seconds', 0) + elapsed);
+    }
+    timeLeft = seconds;
+  }
+
+  function syncClock() {
+    if (!isRunning) return;
+    readClock();
+    if (timeLeft === 0) {
+      pauseClock();
+      onComplete();
+    } else {
+      updateDisplay();
+    }
+  }
+
+  function pauseClock() {
+    if (!isRunning) return;
+    readClock();
     isRunning = false;
     clearInterval(interval);
     interval = null;
+    deadline = 0;
+    awayTimer?.stop();
     const btn = el('pom-start');
     if (btn) btn.textContent = 'Resume';
     const zenBtn = el('zen-start-btn');
@@ -220,12 +245,23 @@ const Pomodoro = (() => {
     }
   }
 
+  function stop() {
+    if (!isRunning) return;
+    pauseClock();
+    if (timeLeft === 0) onComplete();
+    else updateDisplay();
+  }
+
   function toggle() {
     if (isRunning) stop();
     else start();
   }
 
   function adjustTime(minutesDelta) {
+    if (isRunning) {
+      syncClock();
+      if (!isRunning) return;
+    }
     const deltaSec = minutesDelta * 60;
 
     if (!isRunning && timeLeft === totalDuration) {
@@ -246,9 +282,12 @@ const Pomodoro = (() => {
       }
       totalDuration = getDuration(mode);
       timeLeft = totalDuration;
+      remainingMs = timeLeft * 1000;
     } else {
       // Running or paused midway: adjust remaining time
-      timeLeft = Math.max(60, timeLeft + deltaSec);
+      remainingMs = Math.max(60000, remainingMs + deltaSec * 1000);
+      timeLeft = Math.ceil(remainingMs / 1000);
+      if (isRunning) deadline = Date.now() + remainingMs;
       if (timeLeft > totalDuration) {
         totalDuration = timeLeft;
       }
@@ -259,8 +298,8 @@ const Pomodoro = (() => {
   }
 
   function skip() {
-    stop();
-    onComplete(true);
+    pauseClock();
+    onComplete(timeLeft > 0);
   }
 
   function onComplete(skipped = false) {
@@ -273,21 +312,21 @@ const Pomodoro = (() => {
     if (mode === 'pomodoro' && !skipped) {
       sessionsToday++;
       LS.set('pomodoro_sessions', (LS.get('pomodoro_sessions', 0) + 1));
-      logStudy(focusMins);
+      logStudy(Math.round(studiedSeconds / 60));
       updateStats();
       showToast(`🎉 Focus session complete! Session #${sessionsToday}`, 'success');
 
       rotateMotivationalQuote();
 
       const nextMode = sessionsToday % 4 === 0 ? 'long' : 'short';
-      setTimeout(() => setMode(nextMode), 1500);
+      setMode(nextMode);
     } else if (mode !== 'pomodoro' && !skipped) {
       showToast('Break over! Ready to focus? 💪', 'info');
-      setTimeout(() => setMode('pomodoro'), 1500);
+      setMode('pomodoro');
     } else if (skipped) {
       const nextMode = mode === 'pomodoro' ? (sessionsToday % 4 === 0 && sessionsToday > 0 ? 'long' : 'short') : 'pomodoro';
       showToast('Session skipped', 'info');
-      setTimeout(() => setMode(nextMode), 400);
+      setMode(nextMode);
     }
   }
 
@@ -673,6 +712,10 @@ const Pomodoro = (() => {
 
   /* ── Init ────────────────────────────────────────────── */
   function init() {
+    awayTimer = createAwayTimer({
+      snapshot: () => ({ running: isRunning, deadline, duration: totalDuration, label: modeNames[mode] }),
+      syncClock, pause: stop, startTimer: start,
+    });
     // Mode tabs (Main & Zen)
     document.querySelectorAll('.pom-tab').forEach(t => {
       t.addEventListener('click', () => setMode(t.dataset.mode));
@@ -692,12 +735,7 @@ const Pomodoro = (() => {
 
     // Start / Pause / Reset / Skip / Adjust (Main)
     const mainStart = el('pom-start');
-    if (mainStart) {
-      mainStart.addEventListener('click', () => {
-        if (!isRunning && timeLeft === totalDuration && mainStart.textContent === 'Start') start();
-        else toggle();
-      });
-    }
+    if (mainStart) mainStart.addEventListener('click', toggle);
     const mainReset = el('pom-reset');
     if (mainReset) mainReset.addEventListener('click', resetTimer);
     const mainSkip = el('pom-skip');
@@ -714,12 +752,7 @@ const Pomodoro = (() => {
     if (zenExitBtn) zenExitBtn.addEventListener('click', toggleZenMode);
 
     const zenStart = el('zen-start-btn');
-    if (zenStart) {
-      zenStart.addEventListener('click', () => {
-        if (!isRunning && timeLeft === totalDuration && zenStart.textContent === 'Start') start();
-        else toggle();
-      });
-    }
+    if (zenStart) zenStart.addEventListener('click', toggle);
     const zenReset = el('zen-reset-btn');
     if (zenReset) zenReset.addEventListener('click', resetTimer);
     const zenSkip = el('zen-skip-btn');
@@ -731,12 +764,7 @@ const Pomodoro = (() => {
 
     // Global Floating Widget buttons
     const globalPlay = el('global-timer-play');
-    if (globalPlay) {
-      globalPlay.addEventListener('click', () => {
-        if (!isRunning && timeLeft === totalDuration && el('pom-start')?.textContent === 'Start') start();
-        else toggle();
-      });
-    }
+    if (globalPlay) globalPlay.addEventListener('click', toggle);
     const globalReset = el('global-timer-reset');
     if (globalReset) {
       globalReset.addEventListener('click', resetTimer);

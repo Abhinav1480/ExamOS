@@ -456,8 +456,7 @@ const FocusAudio = (() => {
     let html = `
       <div class="ambient-mixer-header">
         <div class="ambient-title-wrap">
-          <span class="ambient-badge">✨ Web Audio Synth</span>
-          <h3>Ambient Soundscape</h3>
+          <h3>Background sounds</h3>
         </div>
         <div class="ambient-master-ctrls">
           <button class="btn-sm btn-ghost ambient-master-btn" id="ambient-master-toggle">

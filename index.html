@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Exam OS — Student Study Platform</title>
   <meta name="description" content="Exam OS is a private, offline-first student productivity platform. Upload, organize, and study your materials all in one place." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/animations.css?v=2" />
-  <link rel="stylesheet" href="css/particles.css?v=2" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/animations.css?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/desk.css?v=2" />
+  <link rel="stylesheet" href="css/study-objects.css?v=2" />
   <!-- PDF.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css" />
@@ -25,37 +23,48 @@
 
 <!-- ─── AUTH SCREEN ──────────────────────────────────────── -->
 <div id="auth-screen">
-  <!-- Animated background particles -->
-  <div class="auth-particles">
-    <div class="p"></div><div class="p"></div><div class="p"></div>
-    <div class="p"></div><div class="p"></div><div class="p"></div>
-    <div class="p"></div><div class="p"></div><div class="p"></div>
-    <div class="p"></div><div class="p"></div><div class="p"></div>
-    <div class="p"></div><div class="p"></div><div class="p"></div>
-  </div>
-  <!-- Morphing gradient blobs -->
-  <div class="auth-blob auth-blob-1"></div>
-  <div class="auth-blob auth-blob-2"></div>
-  <div class="auth-blob auth-blob-3"></div>
-  <div class="auth-card">
-    <div class="auth-brand">
-      <div class="auth-brand-icon">E</div>
-      <div class="auth-brand-name">Exam<span>OS</span></div>
-    </div>
+  <header class="desk-masthead">
+    <div class="desk-wordmark"><i class="desk-mark" aria-hidden="true"><b></b><b></b><b></b></i>ExamOS</div>
+    <span class="masthead-divider"></span><span class="masthead-description">Student workspace</span>
+    <span class="desk-date"><span aria-hidden="true">◷</span> <time id="desk-date"></time></span>
+  </header>
+  <main class="access-layout">
+    <section class="desk-exhibit" aria-label="Interactive study tools preview">
+      <div class="exhibit-heading">
+        <span class="exhibit-kicker"><i></i> Workspace preview</span>
+        <h1>The study <em>desk.</em></h1>
+        <p>A place for your notes, plans, and focused work.</p>
+      </div>
+      <div class="desk-stage" data-desk-stage></div>
+      <div class="exhibit-caption">
+        <span class="figure-counter" id="figure-counter">01 / 03</span>
+        <span class="figure-name" id="figure-name" aria-live="polite">Field notebooks</span>
+        <div class="figure-controls">
+          <button type="button" id="figure-prev" aria-label="Previous study object">←</button>
+          <button type="button" id="figure-next" aria-label="Next study object">→</button>
+        </div>
+      </div>
+    </section>
+    <section class="auth-card" aria-label="Workspace access">
 
     <!-- LOGIN FORM -->
     <div id="panel-login">
-      <div class="auth-title">Welcome back</div>
-      <div class="auth-subtitle">Sign in to your private workspace</div>
-      <div class="auth-global-error" id="login-error"></div>
+      <h2 class="auth-title">Welcome back.</h2>
+      <p class="auth-subtitle">Sign in to your study workspace.</p>
+      <div role="alert" class="auth-global-error" id="login-error"></div>
       <div class="auth-form">
         <div class="form-field">
-          <label class="form-label" for="login-email">Email</label>
+          <label class="form-label" for="login-email">Email address</label>
           <input class="form-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email" />
         </div>
         <div class="form-field">
           <label class="form-label" for="login-password">Password</label>
-          <input class="form-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" />
+          <div class="password-wrap">
+            <input class="form-input" id="login-password" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" id="password-visibility" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <div class="form-row">
           <label class="form-checkbox">
@@ -65,16 +74,16 @@
         </div>
         <button class="btn-auth" id="login-btn">Sign in</button>
         <div class="auth-divider">
-          Don't have an account? <a id="show-signup">Create one →</a>
+          New to ExamOS? <button type="button" class="auth-link-btn" id="show-signup">Create an account</button>
         </div>
       </div>
     </div>
 
     <!-- SIGNUP FORM -->
     <div id="panel-signup" class="hidden">
-      <div class="auth-title">Create account</div>
-      <div class="auth-subtitle">Your private study workspace awaits</div>
-      <div class="auth-global-error" id="signup-error"></div>
+      <h2 class="auth-title">Create an account.</h2>
+      <p class="auth-subtitle">Set up your personal study workspace.</p>
+      <div role="alert" class="auth-global-error" id="signup-error"></div>
       <div class="auth-form">
         <div class="form-field">
           <label class="form-label" for="signup-name">Full name</label>
@@ -94,16 +103,16 @@
         </div>
         <button class="btn-auth" id="signup-btn">Create account</button>
         <div class="auth-divider">
-          Already have an account? <a id="show-login">Sign in →</a>
+          Already have an account? <button type="button" class="auth-link-btn" id="show-login">Sign in</button>
         </div>
       </div>
     </div>
 
     <!-- FORGOT PASSWORD -->
     <div id="panel-forgot" class="hidden">
-      <div class="auth-title">Forgot password?</div>
+      <h2 class="auth-title">Forgot password?</h2>
       <div class="auth-subtitle">Enter your email to look up your account</div>
-      <div class="auth-global-error" id="forgot-error"></div>
+      <div role="alert" class="auth-global-error" id="forgot-error"></div>
       <div class="auth-form">
         <div class="form-field">
           <label class="form-label" for="forgot-email">Email</label>
@@ -111,11 +120,13 @@
         </div>
         <button class="btn-auth" id="forgot-btn">Look up account</button>
         <div class="auth-divider">
-          <a id="show-login-from-forgot">← Back to sign in</a>
+          <button type="button" class="auth-link-btn" id="show-login-from-forgot">← Back to sign in</button>
         </div>
       </div>
     </div>
-  </div>
+    </section>
+  </main>
+  <footer class="desk-footer"><span><i></i> Local-first workspace</span><span>ExamOS <b>/</b> Student edition</span></footer>
 </div>
 
 <!-- ─── MAIN APP ─────────────────────────────────────────────── -->
@@ -130,7 +141,7 @@
       <!-- Header row: logo + toggle -->
       <div class="sidebar-header-row">
         <div class="sidebar-logo" id="logo-btn">
-          <div class="sidebar-logo-icon">E</div>
+          <i class="desk-mark sidebar-logo-icon" aria-hidden="true"><b></b><b></b><b></b></i>
           <div class="sidebar-logo-text">Exam<span>OS</span></div>
         </div>
         <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle sidebar" title="Toggle sidebar">
@@ -260,22 +271,23 @@
       <section id="view-dashboard" class="view">
         <div class="dashboard-welcome">
           <div class="welcome-text">
-            <h1 id="welcome-greeting">Good morning 👋</h1>
-            <p id="welcome-sub">Ready to study? Here's your workspace.</p>
+            <h1 id="welcome-greeting">Your study desk</h1>
+            <p id="welcome-sub">Your subjects, files, and recent study time.</p>
+            <div class="welcome-quick-upload">
+              <button class="btn-primary" id="quick-upload-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Upload file
+              </button>
+            </div>
           </div>
-          <div class="welcome-quick-upload">
-            <button class="btn-primary" id="quick-upload-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Upload file
-            </button>
-          </div>
+          <div class="dashboard-model desk-stage" data-desk-stage="armillary" aria-hidden="true"></div>
         </div>
 
         <!-- Stats -->
         <div class="stats-row">
           <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(79,70,229,0.1);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="stat-icon" style="background:rgba(57,88,62,0.1);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#315e46" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div>
               <div class="stat-value" id="stat-docs">0</div>
@@ -302,6 +314,7 @@
           </div>
         </div>
 
+        <div class="desk-collections"><div class="desk-collection">
         <!-- Subjects -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;margin-top:4px;">
           <div class="section-title" style="margin:0;">Subjects</div>
@@ -312,12 +325,13 @@
         </div>
         <div class="subjects-grid" id="subjects-grid"></div>
         <div class="empty-state" id="subject-empty" style="padding:28px 20px; text-align:center;">
-          <span class="empty-icon">📚</span>
+          <span class="desk-empty-symbol" aria-hidden="true">▤</span>
           <h3>No subjects yet</h3>
           <p>Organise your files by subject</p>
           <button class="btn-primary" id="create-first-subject">Add subject</button>
         </div>
 
+        </div><div class="desk-collection">
         <!-- Recent files -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;margin-top:20px;">
           <div class="section-title" style="margin:0;">Recent files</div>
@@ -325,16 +339,17 @@
         </div>
         <div class="recent-list" id="recent-files"></div>
         <div class="empty-state" id="files-empty">
-          <span class="empty-icon">📂</span>
+          <span class="desk-empty-symbol" aria-hidden="true">▱</span>
           <h3>No files uploaded yet</h3>
           <p>Upload PDFs, documents, images and more</p>
           <button class="btn-primary" id="files-upload-cta">Upload your first file</button>
         </div>
+        </div></div>
       </section>
 
       <!-- ── LIBRARY ─────────────────────────────────────────── -->
       <section id="view-library" class="view hidden">
-        <div class="view-header">
+        <div class="view-header object-header">
           <div style="display:flex;flex-direction:column;gap:4px;">
             <h2 id="lib-title-text" style="font-size:1.25rem;font-weight:800;color:var(--text);margin:0;">Library</h2>
             <!-- Breadcrumbs path -->
@@ -344,6 +359,7 @@
               <span id="breadcrumb-current" style="color:var(--text);">—</span>
             </div>
           </div>
+          <div class="header-model desk-stage" data-desk-stage="catalog" aria-hidden="true"></div>
           <div style="display:flex;gap:8px;">
             <button class="btn-ghost" id="lib-create-subject-btn">
               <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -418,7 +434,6 @@
           <div class="section-title" id="lib-files-title" style="margin:0 0 10px;">All Files</div>
           <div id="lib-grid" class="lib-grid"></div>
           <div class="empty-state" id="lib-empty">
-            <span class="empty-icon">📚</span>
             <h3>Library is empty</h3>
             <p>Create a subject or upload files to start organizing</p>
             <button class="btn-primary" id="lib-upload-cta">Upload files</button>
@@ -439,7 +454,6 @@
             </div>
             <div class="notes-list" id="notes-list"></div>
             <div class="empty-state" style="padding:24px 12px;" id="notes-list-empty">
-              <span class="empty-icon" style="font-size:2rem;">📝</span>
               <p style="font-size:0.8rem;">No notes yet</p>
             </div>
           </div>
@@ -448,7 +462,7 @@
           <div class="notes-editor-pane">
             <!-- Empty state -->
             <div class="notes-empty-pane" id="notes-editor-empty">
-              <span class="empty-icon" style="font-size:3rem;">📝</span>
+              <div class="folio-model desk-stage" data-desk-stage="pen" aria-hidden="true"></div>
               <h3 style="color:var(--text-2);margin-bottom:6px;">No note selected</h3>
               <p class="text-muted text-sm">Select a note or create a new one</p>
               <button class="btn-primary" id="new-note-cta" style="margin-top:14px;">New note</button>
@@ -486,11 +500,8 @@
           <!-- Top Studio Toolbar / Header -->
           <div class="focus-studio-topbar">
             <div class="focus-studio-title-group">
-              <div class="focus-live-badge">
-                <span class="pulse-dot"></span>
-                <span>DEEP WORK STUDIO</span>
-              </div>
-              <h2 class="focus-studio-title">Focus Sanctuary</h2>
+              <h2 class="focus-studio-title">Focus studio</h2>
+              <div class="header-model desk-stage" data-desk-stage="metronome" aria-hidden="true"></div>
             </div>
             
             <div class="focus-studio-top-actions">
@@ -525,7 +536,6 @@
               <div class="focus-card glass-panel breathing-coach-card">
                 <div class="breathing-card-head">
                   <div class="breathing-title-wrap">
-                    <span class="breathing-badge">🧘 Mindful Break</span>
                     <h4>Box Breathing Coach</h4>
                   </div>
                   <button class="btn-sm btn-ghost" id="breathing-toggle-btn">Pause</button>
@@ -580,6 +590,10 @@
                   </button>
                 </div>
 
+                <div class="away-timer-access">
+                  <button type="button" class="auth-link-btn" id="float-clock" hidden>Float clock ↗</button>
+                  <span id="away-timer-status" role="status"></span>
+                </div>
                 <div class="pom-stats">
                   <div class="pom-stat">
                     <span class="pom-stat-val" id="pom-sessions">0</span>
@@ -633,8 +647,7 @@
               <div class="focus-card glass-panel micro-goals-card">
                 <div class="micro-goals-header">
                   <div class="micro-goals-title-wrap">
-                    <span class="micro-badge">🎯 Sprint Goals</span>
-                    <h4>Session Micro-Tasks</h4>
+                    <h4>Session checklist</h4>
                   </div>
                   <span class="micro-goals-count" id="micro-goals-progress-label">0/0 completed</span>
                 </div>
@@ -644,7 +657,7 @@
                 </div>
 
                 <div class="micro-goal-input-row">
-                  <input type="text" class="micro-goal-input" id="micro-goal-input" placeholder="Add micro-goal for this session..." />
+                  <input type="text" class="micro-goal-input" id="micro-goal-input" placeholder="Add a task for this session" />
                   <button class="btn-primary micro-goal-btn" id="micro-goal-add-btn">Add</button>
                 </div>
 
@@ -655,8 +668,7 @@
               <div class="focus-card glass-panel scratchpad-card">
                 <div class="scratchpad-header">
                   <div class="scratchpad-title-wrap">
-                    <span class="scratchpad-badge">🧠 Brain Dump</span>
-                    <h4>Fleeting Thoughts</h4>
+                    <h4>Scratchpad</h4>
                   </div>
                   <div class="scratchpad-actions">
                     <button class="btn-xs btn-ghost" id="focus-scratch-send-notes" title="Save thoughts as Note">
@@ -668,8 +680,7 @@
                     </button>
                   </div>
                 </div>
-                <p class="scratchpad-hint">Got a sudden distracting thought? Jot it here so your mind stays clear.</p>
-                <textarea class="scratchpad-textarea" id="focus-scratchpad" placeholder="e.g. Look up Laplace transform formula, reply to professor's email, check lab schedule..."></textarea>
+                <textarea class="scratchpad-textarea" id="focus-scratchpad" aria-label="Session scratchpad" placeholder="Write something to come back to…"></textarea>
               </div>
 
               <!-- Weekly Progress Overview -->
@@ -731,8 +742,9 @@
 
       <!-- ── SCHEDULE ─────────────────────────────────────────── -->
       <section id="view-schedule" class="view hidden">
-        <div class="view-header">
+        <div class="view-header object-header">
           <h2>Schedule</h2>
+          <div class="header-model desk-stage" data-desk-stage="calendar" aria-hidden="true"></div>
           <button class="btn-primary" id="add-schedule-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Add
@@ -782,7 +794,9 @@
 
       <!-- ── SETTINGS ─────────────────────────────────────────── -->
       <section id="view-settings" class="view hidden">
-        <div class="view-header"><h2>Settings</h2></div>
+        <div class="view-header object-header"><h2>Settings</h2>
+          <div class="header-model desk-stage" data-desk-stage="console" aria-hidden="true"></div>
+        </div>
         <div class="settings-max">
 
           <div class="settings-card">
@@ -882,7 +896,7 @@
 
         <!-- Empty state -->
         <div class="ws-empty-state" id="ws-empty-state">
-          <div class="ws-empty-icon">📑</div>
+          <div class="folio-model desk-stage" data-desk-stage="workstation" aria-hidden="true"></div>
           <h3>Multi-File Workspace</h3>
           <p>Open files from your Library to study multiple documents side-by-side. Use split view to compare files.</p>
           <button class="btn-primary" id="ws-open-picker-btn">
@@ -899,11 +913,12 @@
 
       <!-- ── SHARED STUDY SPACES ─────────────────────────────── -->
       <section id="view-shared" class="view hidden">
-        <div class="view-header">
+        <div class="view-header object-header">
           <div style="display:flex;flex-direction:column;gap:4px;">
             <h2 style="font-size:1.25rem;font-weight:800;color:var(--text);margin:0;">Shared Study Spaces</h2>
             <p style="font-size:0.8rem;color:var(--text-3);margin:0;">Collaborate with friends in shared workspaces</p>
           </div>
+          <div class="header-model desk-stage" data-desk-stage="airmail" aria-hidden="true"></div>
           <div style="display:flex;gap:8px;">
             <button class="btn-ghost" id="shared-join-space-btn">
               <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
@@ -1053,71 +1068,171 @@
       <section id="view-learning" class="view hidden">
         <!-- ── LEARNING OVERVIEW PANE ────────────────────────── -->
         <div id="learning-overview-pane">
-          <div class="view-header">
+          <div class="view-header object-header">
             <div style="display:flex;flex-direction:column;gap:4px;">
               <h2 style="font-size:1.25rem;font-weight:800;color:var(--text);margin:0;">Learning Tracker</h2>
-              <p style="font-size:0.8rem;color:var(--text-3);margin:0;">Track YouTube courses with auto-generated checkpoints and progress</p>
+              <p style="font-size:0.8rem;color:var(--text-3);margin:0;">Track courses, YouTube videos, and learning paths with auto-generated goals & schedules</p>
             </div>
+            <div class="header-model desk-stage" data-desk-stage="ascent" aria-hidden="true"></div>
             <button class="btn-primary" id="learning-add-course-btn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              + Add Course
+              Add course
             </button>
           </div>
 
-          <!-- Quick Stats Banner -->
-          <div class="learning-stats-row">
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(79,70,229,0.1);">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <!-- Goal Dashboard Strip (compact top dashboard) -->
+          <div id="learning-goals-dashboard" class="goal-dashboard-strip hidden">
+            <div class="gdb-left">
+              <div class="gdb-title-row">
+                <span class="gdb-tag">COURSE:</span>
+                <strong id="gdb-course-title" class="gdb-title-text">Course Title</strong>
+                <span id="gdb-platform-pill" class="gdb-platform-pill">YouTube</span>
               </div>
-              <div>
-                <div class="stat-value" id="learning-stat-total-courses">0</div>
-                <div class="stat-label">Active Courses</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(14,165,233,0.1);">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <div>
-                <div class="stat-value" id="learning-stat-total-hours">0m</div>
-                <div class="stat-label">Total Watched</div>
+              <div class="gdb-metrics-row">
+                <div class="gdb-stat"><span class="gdb-lbl">Goal:</span> <strong id="gdb-goal-days">30 days</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Progress:</span> <strong id="gdb-progress-pct" class="gdb-accent">0%</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Today's Goal:</span> <strong id="gdb-today-target">1h 20m</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Completed:</span> <strong id="gdb-completed-lessons">0 / 0 lessons</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Remaining:</span> <strong id="gdb-remaining-lessons">0 lessons</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Target Date:</span> <strong id="gdb-target-date">--</strong></div>
+                <div class="gdb-stat"><span class="gdb-lbl">Streak:</span> <strong id="gdb-streak" style="color:#F59E0B;">🔥 0 days</strong></div>
               </div>
             </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(16,185,129,0.1);">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              </div>
-              <div>
-                <div class="stat-value" id="learning-stat-today-time">0m</div>
-                <div class="stat-label">Watched Today</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:rgba(245,158,11,0.1);">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              </div>
-              <div>
-                <div class="stat-value" id="learning-stat-streak">0</div>
-                <div class="stat-label">Day Streak 🔥</div>
-              </div>
+            <div class="gdb-right-actions">
+              <button class="btn-ghost btn-sm gdb-btn" id="learning-edit-goal-btn" title="Edit Study Goal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Edit Goal
+              </button>
+              <button class="btn-ghost btn-sm gdb-btn" id="learning-regen-goal-btn" title="Regenerate Schedule Pace">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Regenerate
+              </button>
             </div>
           </div>
 
-          <!-- Courses Grid -->
-          <div class="learning-courses-grid" id="learning-courses-grid">
-            <!-- Course cards rendered dynamically -->
-          </div>
-
-          <!-- Clean Empty State for New Users -->
-          <div class="empty-state hidden" id="learning-empty-state" style="padding:56px 20px; text-align:center;">
-            <span class="empty-icon" style="font-size:2.8rem;margin-bottom:8px;">🎓</span>
-            <h3>No courses yet</h3>
-            <p style="max-width:380px;margin:0 auto 16px;">Add your first course to start tracking your learning.</p>
-            <button class="btn-primary" id="learning-empty-add-course-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              + Add Course
+          <!-- Section Tabs (Courses vs Goals) -->
+          <div class="learning-tab-bar">
+            <button class="learning-tab-btn active" id="ltab-courses" data-tab="courses">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+              My Courses
             </button>
+            <button class="learning-tab-btn" id="ltab-goals" data-tab="goals">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Study Goals & Schedule
+            </button>
+          </div>
+
+          <!-- TAB CONTENT 1: COURSES VIEW -->
+          <div id="learning-tabcontent-courses">
+            <!-- Quick Stats Banner -->
+            <div class="learning-stats-row">
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(57,88,62,0.1);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#315e46" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <div>
+                  <div class="stat-value" id="learning-stat-total-courses">0</div>
+                  <div class="stat-label">Active Courses</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(75,107,77,0.1);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#628967" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                  <div class="stat-value" id="learning-stat-total-hours">0m</div>
+                  <div class="stat-label">Total Watched</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16,185,129,0.1);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div>
+                  <div class="stat-value" id="learning-stat-today-time">0m</div>
+                  <div class="stat-label">Studied Today</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(245,158,11,0.1);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                <div>
+                  <div class="stat-value" id="learning-stat-streak">0</div>
+                  <div class="stat-label">Day Streak 🔥</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Courses Grid -->
+            <div class="learning-courses-grid" id="learning-courses-grid">
+              <!-- Course cards rendered dynamically -->
+            </div>
+
+            <!-- Clean Empty State for New Users -->
+            <div class="empty-state hidden" id="learning-empty-state" style="padding:56px 20px; text-align:center;">
+              <h3>No courses yet</h3>
+              <p style="max-width:380px;margin:0 auto 16px;">Add your first course to start tracking your learning with automatic goals.</p>
+              <button class="btn-primary" id="learning-empty-add-course-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add course
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB CONTENT 2: GOALS & SCHEDULE VIEW -->
+          <div id="learning-tabcontent-goals" class="hidden">
+            <div class="goals-view-container">
+              <!-- Today's Goal Highlight Box -->
+              <div class="today-goal-hero-card" id="today-goal-hero-card">
+                <div class="tgh-header">
+                  <div class="tgh-badge">🎯 TODAY'S GOAL</div>
+                  <div class="tgh-status-pill" id="today-goal-status-pill">In Progress</div>
+                </div>
+                <div class="tgh-body">
+                  <div class="tgh-info">
+                    <h3 id="today-goal-course-title" class="tgh-course-title">Select a course</h3>
+                    <div id="today-goal-topics-list" class="tgh-topics">No topics scheduled for today</div>
+                  </div>
+                  <div class="tgh-metrics">
+                    <div class="tgh-metric-item">
+                      <span class="tgh-lbl">Target:</span>
+                      <strong id="today-goal-target-val" class="tgh-val">0m</strong>
+                    </div>
+                    <div class="tgh-metric-item">
+                      <span class="tgh-lbl">Progress:</span>
+                      <strong id="today-goal-progress-val" class="tgh-val">0m / 0m</strong>
+                    </div>
+                    <button class="today-goal-toggle-btn" id="today-goal-toggle-btn" title="Toggle today's goal completion">
+                      <span class="gdc-checkbox-custom" id="today-goal-check-box">✓</span>
+                      <span id="today-goal-btn-text">Mark Completed</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="tgh-progress-bar-wrap">
+                  <div class="tgh-progress-bar-fill" id="today-goal-bar-fill" style="width:0%;"></div>
+                </div>
+              </div>
+
+              <!-- Course Selector for Goals (when multiple courses exist) -->
+              <div class="goals-schedule-header">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <h3 style="font-size:1rem;font-weight:800;color:var(--text);margin:0;">FULL STUDY SCHEDULE</h3>
+                  <select id="goals-course-selector" class="select-field" style="font-size:0.8rem;padding:4px 10px;"></select>
+                </div>
+                <div class="goals-legend">
+                  <span class="g-leg-item"><span class="icon-upcoming">○</span> Upcoming</span>
+                  <span class="g-leg-item"><span class="icon-active">▶</span> In Progress</span>
+                  <span class="g-leg-item"><span class="icon-completed">✓</span> Completed</span>
+                  <span class="g-leg-item"><span class="icon-missed">⚠</span> Missed</span>
+                </div>
+              </div>
+
+              <!-- Days Timeline / Schedule List -->
+              <div class="goals-days-timeline" id="goals-days-timeline">
+                <!-- Day schedule cards rendered dynamically -->
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1143,9 +1258,41 @@
             
             <!-- Video & Live Player Column -->
             <div class="learning-player-column">
-              <div class="learning-video-wrapper">
+              <!-- YouTube Video Player Wrapper -->
+              <div class="learning-video-wrapper" id="learning-video-wrapper">
                 <div id="learning-yt-container" class="learning-yt-frame-box">
                   <!-- YouTube player rendered here -->
+                </div>
+              </div>
+
+              <!-- Web Course In-App Viewer / Launcher Wrapper -->
+              <div class="learning-web-course-wrapper hidden" id="learning-web-course-wrapper">
+                <div class="web-course-viewer-card">
+                  <div class="web-course-top-banner">
+                    <div class="wcb-left">
+                      <div class="wcb-platform-tag" id="web-course-platform-tag">TAKE U FORWARD</div>
+                      <h3 class="wcb-title" id="web-course-viewer-title">Striver's A2Z DSA Sheet</h3>
+                      <p class="wcb-desc" id="web-course-viewer-desc">Learn DSA with step-by-step curated roadmap, topics, and problem sheets.</p>
+                    </div>
+                    <div class="wcb-right">
+                      <a id="web-course-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;gap:8px;">
+                        <span>Open Course</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="web-course-embed-container" id="web-course-embed-container">
+                    <iframe id="web-course-iframe" class="web-course-iframe" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" title="Course Viewer"></iframe>
+                    <div id="web-course-embed-fallback" class="web-course-embed-fallback hidden">
+                      <div class="wcb-fallback-icon">🌐</div>
+                      <h4>Study in Split View or New Tab</h4>
+                      <p id="web-course-fallback-text">This learning platform restricts in-app embedding for security and authentication. Click "Open Course" above to study on the site, while Exam OS automatically tracks your completed modules and daily study goals.</p>
+                      <a id="web-course-fallback-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;margin-top:8px;">
+                        Launch on Original Website ↗
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1237,10 +1384,10 @@
               <div class="checkpoints-card">
                 <div class="checkpoints-card-header">
                   <div style="display:flex;align-items:center;gap:8px;">
-                    <h3 style="font-size:0.92rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;margin:0;">AUTO-GENERATED CHECKPOINTS</h3>
+                    <h3 id="learning-checkpoints-header-title" style="font-size:0.92rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;margin:0;">COURSE CURRICULUM</h3>
                     <span class="checkpoints-count-pill" id="learning-checkpoints-count">0</span>
                   </div>
-                  <div style="font-size:0.75rem;color:var(--text-3);">Click any topic to jump</div>
+                  <div id="learning-checkpoints-header-sub" style="font-size:0.75rem;color:var(--text-3);">Click any topic to view</div>
                 </div>
 
                 <!-- Notice if no chapters found -->
@@ -1430,13 +1577,13 @@
       <div class="form-group">
         <label class="setting-label">Colour</label>
         <div class="color-picker" id="color-picker">
-          <div class="color-swatch active" data-color="#4F46E5" style="background:#4F46E5;"></div>
-          <div class="color-swatch" data-color="#0EA5E9" style="background:#0EA5E9;"></div>
+          <div class="color-swatch active" data-color="#315e46" style="background:#315e46;"></div>
+          <div class="color-swatch" data-color="#628967" style="background:#628967;"></div>
           <div class="color-swatch" data-color="#10B981" style="background:#10B981;"></div>
           <div class="color-swatch" data-color="#F59E0B" style="background:#F59E0B;"></div>
           <div class="color-swatch" data-color="#EF4444" style="background:#EF4444;"></div>
           <div class="color-swatch" data-color="#EC4899" style="background:#EC4899;"></div>
-          <div class="color-swatch" data-color="#8B5CF6" style="background:#8B5CF6;"></div>
+          <div class="color-swatch" data-color="#a2764c" style="background:#a2764c;"></div>
           <div class="color-swatch" data-color="#06B6D4" style="background:#06B6D4;"></div>
         </div>
       </div>
@@ -1600,11 +1747,11 @@
 
 <!-- ─── ADD COURSE MODAL ─────────────────────────────────── -->
 <div class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Add course" id="add-course-modal" style="align-items:center;justify-content:center;z-index:200;">
-  <div class="modal-card" style="max-width:440px;">
+  <div class="modal-card" style="max-width:480px;">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:8px;">
         <span style="font-size:1.2rem;">🎓</span>
-        <h3 style="margin:0;">Add YouTube Course</h3>
+        <h3 style="margin:0;">Add Course</h3>
       </div>
       <button class="modal-close" id="add-course-modal-close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1612,33 +1759,167 @@
     </div>
     <div class="modal-body">
       <div class="form-group" style="margin-bottom:12px;">
-        <label class="setting-label">YouTube Video / Course URL</label>
-        <div class="yt-input-wrap" style="margin-top:6px;">
-          <svg viewBox="0 0 24 24" fill="#FF4444" style="width:20px;height:20px;flex-shrink:0;"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/></svg>
-          <input class="form-input" id="add-course-url-input" placeholder="Paste YouTube link (e.g. https://youtu.be/...)" style="border:none;background:none;padding:6px 8px;" />
+        <label class="setting-label">Course or Learning Resource URL</label>
+        <div class="course-input-wrap" style="margin-top:6px;">
+          <span id="add-course-input-icon" class="course-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <input class="form-input" id="add-course-url-input" placeholder="Paste Course URL (YouTube, Take U Forward, Coursera, Udemy, etc.)" style="border:none;background:none;padding:8px 10px;width:100%;font-size:0.85rem;" />
         </div>
         <div id="add-course-status-text" style="font-size:0.75rem;margin-top:6px;min-height:18px;"></div>
       </div>
 
-      <!-- Live Course Preview Box -->
-      <div id="add-course-preview-box" class="hidden" style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;margin-bottom:12px;">
-        <div style="display:flex;gap:12px;align-items:flex-start;">
-          <img id="add-course-preview-thumb" src="" alt="Thumbnail" style="width:100px;height:56px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0;border:1px solid var(--border);" />
-          <div style="flex-grow:1;min-width:0;">
-            <div id="add-course-preview-title" style="font-weight:700;font-size:0.85rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;">Course Title</div>
-            <div id="add-course-preview-author" style="font-size:0.75rem;color:var(--text-3);margin-top:2px;">Channel Name</div>
-          </div>
+      <!-- Supported Platforms Chips -->
+      <div class="supported-platforms-tray">
+        <span class="sp-label">Supported examples:</span>
+        <div class="sp-pills">
+          <span class="sp-pill">YouTube</span>
+          <span class="sp-pill">Take U Forward</span>
+          <span class="sp-pill">Coursera</span>
+          <span class="sp-pill">Udemy</span>
+          <span class="sp-pill">freeCodeCamp</span>
+          <span class="sp-pill">GeeksforGeeks</span>
+          <span class="sp-pill">Official Docs</span>
         </div>
-        <div id="add-course-preview-cp-status" style="font-size:0.75rem;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);line-height:1.4;"></div>
       </div>
 
-      <div style="font-size:0.73rem;color:var(--text-4);line-height:1.4;">
-        Exam OS will automatically detect topics, chapters, and timestamps from the video and remember your playback position when you return.
+      <!-- Live Course Preview Box -->
+      <div id="add-course-preview-box" class="hidden" style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:12px;margin-top:10px;">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <img id="add-course-preview-thumb" src="" alt="Thumbnail" style="width:110px;height:62px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0;border:1px solid var(--border);" />
+          <div style="flex-grow:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <span id="add-course-preview-platform" class="gdb-platform-pill" style="font-size:0.68rem;padding:2px 6px;">Platform</span>
+              <span id="add-course-preview-type" style="font-size:0.68rem;color:var(--text-3);font-weight:600;"></span>
+            </div>
+            <div id="add-course-preview-title" style="font-weight:700;font-size:0.86rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;">Course Title</div>
+            <div id="add-course-preview-author" style="font-size:0.74rem;color:var(--text-3);margin-top:2px;">Instructor / Publisher</div>
+          </div>
+        </div>
+        <div id="add-course-preview-cp-status" style="font-size:0.75rem;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);line-height:1.4;"></div>
+        <div id="add-course-preview-goal-estimate" style="font-size:0.73rem;color:var(--primary);margin-top:4px;font-weight:600;"></div>
+      </div>
+
+      <div style="font-size:0.73rem;color:var(--text-4);line-height:1.4;margin-top:8px;">
+        Exam OS validates genuine educational sources, detects accessible course structures, and automatically generates a realistic daily study goal.
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn-ghost" id="add-course-cancel-btn">Cancel</button>
       <button class="btn-primary" id="add-course-confirm-btn" disabled>Add Course</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── EDIT GOAL MODAL ────────────────────────────────────── -->
+<div class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Edit study goal" id="edit-goal-modal" style="align-items:center;justify-content:center;z-index:200;">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.2rem;">🎯</span>
+        <h3 style="margin:0;">Edit Study Goal</h3>
+      </div>
+      <button class="modal-close" id="edit-goal-modal-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px;">
+        <span style="font-size:0.75rem;color:var(--text-3);font-weight:600;">COURSE:</span>
+        <div id="egm-course-title" style="font-weight:800;font-size:0.95rem;color:var(--text);">Course Title</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="setting-label">Target Completion Days</label>
+        <input class="form-input" id="egm-days-input" type="number" min="3" max="180" style="margin-top:4px;" />
+        <div style="font-size:0.72rem;color:var(--text-3);margin-top:4px;">Workload will be intelligently redistributed across this period.</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="setting-label">Daily Study Target Time (Minutes)</label>
+        <input class="form-input" id="egm-minutes-input" type="number" min="15" max="360" step="15" style="margin-top:4px;" />
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="setting-label">Start Date</label>
+        <input class="form-input" id="egm-startdate-input" type="date" style="margin-top:4px;" />
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="setting-label">Rest / Off Days</label>
+        <select class="select-field" id="egm-restdays-select" style="margin-top:4px;width:100%;">
+          <option value="none">No Rest Days (Daily study)</option>
+          <option value="sunday">Sundays Off</option>
+          <option value="weekend">Weekends Off (Sat & Sun)</option>
+        </select>
+      </div>
+
+      <div id="egm-redistribute-preview" style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;font-size:0.74rem;color:var(--text-2);line-height:1.4;">
+        <!-- Calculated target preview -->
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="edit-goal-cancel-btn">Cancel</button>
+      <button class="btn-primary" id="edit-goal-save-btn">Save & Redistribute</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── REGENERATE GOAL MODAL ──────────────────────────────── -->
+<div class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Regenerate goal" id="regen-goal-modal" style="align-items:center;justify-content:center;z-index:200;">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.2rem;">⚡</span>
+        <h3 style="margin:0;">Regenerate Goal Schedule</h3>
+      </div>
+      <button class="modal-close" id="regen-goal-modal-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.8rem;color:var(--text-2);margin:0 0 14px;line-height:1.45;">
+        Choose your desired learning pace. Your existing completed topics and watch progress will NOT be deleted.
+      </p>
+
+      <div class="regen-pace-options">
+        <label class="regen-pace-card">
+          <input type="radio" name="regen-pace" value="faster" />
+          <div class="rpc-content">
+            <div class="rpc-header">
+              <span class="rpc-icon">⚡</span>
+              <strong class="rpc-title">Faster Pace</strong>
+            </div>
+            <div class="rpc-desc">Intensive schedule. Finish in fewer days with higher daily targets.</div>
+          </div>
+        </label>
+
+        <label class="regen-pace-card active">
+          <input type="radio" name="regen-pace" value="balanced" checked />
+          <div class="rpc-content">
+            <div class="rpc-header">
+              <span class="rpc-icon">⚖️</span>
+              <strong class="rpc-title">Balanced (Recommended)</strong>
+            </div>
+            <div class="rpc-desc">Optimal sustainable pace based on actual course workload and topics.</div>
+          </div>
+        </label>
+
+        <label class="regen-pace-card">
+          <input type="radio" name="regen-pace" value="relaxed" />
+          <div class="rpc-content">
+            <div class="rpc-header">
+              <span class="rpc-icon">☕</span>
+              <strong class="rpc-title">Relaxed Pace</strong>
+            </div>
+            <div class="rpc-desc">Light daily workload spread across a longer, comfortable timeline.</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="regen-goal-cancel-btn">Cancel</button>
+      <button class="btn-primary" id="regen-goal-confirm-btn">Regenerate Schedule</button>
     </div>
   </div>
 </div>
@@ -1653,10 +1934,12 @@
 <script src="js/viewer.js?v=9"></script>
 <script src="js/workspace.js?v=9"></script>
 <script src="js/notes.js?v=9"></script>
-<script src="js/focus-audio.js?v=9"></script>
-<script src="js/pomodoro.js?v=9"></script>
-<script src="js/timetable.js?v=9"></script>
-<script src="js/learning.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/focus-audio.js?v=10"></script>
+<script src="js/away-timer.js?v=2"></script>
+<script src="js/pomodoro.js?v=11"></script>
+<script src="js/timetable.js?v=10"></script>
+<script src="js/learning.js?v=12"></script>
+<script src="js/desk.js?v=3"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ const App = (() => {
   let libGrid = true;
   let currentSubjectId = null;
   let uploadQueue = [];
-  let subjectColor = '#4F46E5';
+  let subjectColor = '#315e46';
   let subjectIcon = '📚';
 
   /* ── Navigate ────────────────────────────────────────── */
@@ -158,7 +158,7 @@ const App = (() => {
 
   /* ── Theme ───────────────────────────────────────────── */
   function initTheme() {
-    const saved = LS.get('theme', 'dark');
+    const saved = LS.get('theme', 'light');
     applyTheme(saved);
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
@@ -196,10 +196,8 @@ const App = (() => {
     const user = Auth.getCurrentUser();
     const name = user ? user.name.split(' ')[0] : 'there';
     const h = new Date().getHours();
-    let greeting = `Good morning, ${name} 👋`;
-    if (h >= 12 && h < 17) greeting = `Good afternoon, ${name} ☀️`;
-    else if (h >= 17 && h < 21) greeting = `Good evening, ${name} 🌆`;
-    else if (h >= 21 || h < 5) greeting = `Burning midnight oil, ${name} 🌙`;
+    const timeOfDay = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+    const greeting = `Good ${timeOfDay}, ${name}.`;
     const el = document.getElementById('welcome-greeting');
     if (el) el.textContent = greeting;
   }
@@ -899,7 +897,7 @@ const App = (() => {
     const overlay = document.getElementById('subject-modal');
 
     const open = () => {
-      subjectColor = '#4F46E5'; subjectIcon = '📚';
+      subjectColor = '#315e46'; subjectIcon = '📚';
       document.getElementById('subject-name').value = '';
       document.querySelectorAll('.color-swatch').forEach(s => s.classList.toggle('active', s.dataset.color === subjectColor));
       document.querySelectorAll('.icon-swatch').forEach(s => s.classList.toggle('active', s.dataset.icon === subjectIcon));
@@ -1600,7 +1598,7 @@ const App = (() => {
         const newFolder = {
           id: 'shared-folder-' + Date.now(),
           name: folderName.trim(),
-          color: '#8B5CF6',
+          color: '#a2764c',
           icon: '📁',
           spaceId: currentSpaceId
         };

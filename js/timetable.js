@@ -56,7 +56,7 @@ const Timetable = (() => {
         const blocks = schedules.filter(s => s.day === day && s.startTime === hour);
         const blockHtml = blocks.map(b => {
           const subj = (LS.get('subjects', []) || []).find(s => s.id === b.subjectId);
-          const color = subj ? subj.color : '#4F46E5';
+          const color = subj ? subj.color : '#315e46';
           return `<div class="wg-block" style="background:${color}18;color:${color};border-left:2px solid ${color};" data-id="${b.id}">
             <div>${escapeHtml(b.title)}</div>
             <div style="font-weight:400;font-size:0.62rem;opacity:0.8;">${b.startTime}–${b.endTime}</div>
